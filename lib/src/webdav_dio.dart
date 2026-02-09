@@ -92,23 +92,21 @@ class WdDio with DioMixin implements Dio {
     );
 
     if (resp.statusCode == 401) {
-      var w3AHeader = resp.headers['www-authenticate']
-          ?.map((e) => e.toLowerCase())
-          .toList();
+      var w3AHeader = resp.headers['www-authenticate'];
 
       // before is noAuth
       if (self.auth.type == AuthType.NoAuth) {
         // Digest
-        if (w3AHeader?.any((e) => e.startsWith('digest')) == true) {
+        if (w3AHeader?.any((e) => e.toLowerCase().startsWith('digest')) == true) {
           self.auth = DigestAuth(
             user: self.auth.user,
             pwd: self.auth.pwd,
             dParts:
-                DigestParts(w3AHeader?.firstWhere((e) => e.startsWith('digest'))),
+                DigestParts(w3AHeader?.firstWhere((e) => e.toLowerCase().startsWith('digest'))),
           );
         }
         // Basic
-        else if (w3AHeader?.any((e) => e.startsWith('basic')) == true) {
+        else if (w3AHeader?.any((e) => e.toLowerCase().startsWith('basic')) == true) {
           self.auth = BasicAuth(user: self.auth.user, pwd: self.auth.pwd);
         }
         // error
@@ -118,12 +116,12 @@ class WdDio with DioMixin implements Dio {
       }
       // before is digest and Nonce Lifetime is out
       else if (self.auth.type == AuthType.DigestAuth &&
-          w3AHeader?.any((e) => e.contains('stale=true')) == true) {
+          w3AHeader?.any((e) => e.toLowerCase().contains('stale=true')) == true) {
         self.auth = DigestAuth(
           user: self.auth.user,
           pwd: self.auth.pwd,
           dParts: DigestParts(
-              w3AHeader?.firstWhere((e) => e.startsWith('digest'))),
+              w3AHeader?.firstWhere((e) => e.toLowerCase().startsWith('digest'))),
         );
       } else {
         throw newResponseError(resp);
