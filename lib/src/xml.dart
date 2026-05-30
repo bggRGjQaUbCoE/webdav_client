@@ -23,10 +23,10 @@ const fileXmlStr = '''<d:propfind xmlns:d='DAV:'>
 
 class WebdavXml {
   static List<XmlElement> findAllElements(XmlDocument document, String tag) =>
-      document.findAllElements(tag, namespace: '*').toList();
+      document.findAllElements(tag, namespaceUri: '*').toList();
 
   static List<XmlElement> findElements(XmlElement element, String tag) =>
-      element.findElements(tag, namespace: '*').toList();
+      element.findElements(tag, namespaceUri: '*').toList();
 
   static List<File> toFiles(String path, String xmlStr, {skipSelf = true}) {
     var files = <File>[];
@@ -36,14 +36,14 @@ class WebdavXml {
     list.forEach((element) {
       // name
       final hrefElements = findElements(element, 'href');
-      String href = hrefElements.isNotEmpty ? hrefElements.single.text : '';
+      String href = hrefElements.isNotEmpty ? hrefElements.single.innerText : '';
 
       // propstats
       var props = findElements(element, 'propstat');
       // propstat
       for (var propstat in props) {
         // ignore != 200
-        if (findElements(propstat, 'status').single.text.contains('200')) {
+        if (findElements(propstat, 'status').single.innerText.contains('200')) {
           // prop
           for (var prop in findElements(propstat, 'prop')) {
             final resourceTypeElements = findElements(prop, 'resourcetype');
@@ -65,32 +65,32 @@ class WebdavXml {
             // mimeType
             final mimeTypeElements = findElements(prop, 'getcontenttype');
             String mimeType =
-                mimeTypeElements.isNotEmpty ? mimeTypeElements.single.text : '';
+                mimeTypeElements.isNotEmpty ? mimeTypeElements.single.innerText : '';
 
             // size
             int size = 0;
             if (!isDir) {
               final sizeElements = findElements(prop, 'getcontentlength');
               size = sizeElements.isNotEmpty
-                  ? int.parse(sizeElements.single.text)
+                  ? int.parse(sizeElements.single.innerText)
                   : 0;
             }
 
             // eTag
             final eTagElements = findElements(prop, 'getetag');
             String eTag =
-                eTagElements.isNotEmpty ? eTagElements.single.text : '';
+                eTagElements.isNotEmpty ? eTagElements.single.innerText : '';
 
             // create time
             final cTimeElements = findElements(prop, 'creationdate');
             DateTime? cTime = cTimeElements.isNotEmpty
-                ? DateTime.parse(cTimeElements.single.text).toLocal()
+                ? DateTime.parse(cTimeElements.single.innerText).toLocal()
                 : null;
 
             // modified time
             final mTimeElements = findElements(prop, 'getlastmodified');
             DateTime? mTime = mTimeElements.isNotEmpty
-                ? str2LocalTime(mTimeElements.single.text)
+                ? str2LocalTime(mTimeElements.single.innerText)
                 : null;
 
             //

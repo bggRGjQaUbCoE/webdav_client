@@ -54,19 +54,19 @@ DateTime? str2LocalTime(String? str) {
 }
 
 // create response error
-DioError newResponseError(Response resp) {
-  return DioError(
+DioException newResponseError(Response resp) {
+  return DioException(
       requestOptions: resp.requestOptions,
       response: resp,
-      type: DioErrorType.badResponse,
+      type: DioExceptionType.badResponse,
       error: resp.statusMessage);
 }
 
 // create xml error
-DioError newXmlError(dynamic err) {
-  return DioError(
+DioException newXmlError(dynamic err) {
+  return DioException(
     requestOptions: RequestOptions(path: '/'),
-    type: DioErrorType.unknown,
+    type: DioExceptionType.unknown,
     error: err,
   );
 }
